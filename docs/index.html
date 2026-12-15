@@ -2787,7 +2787,7 @@ const _supa = supabase.createClient(
 );
 
 // 빌드 식별자 — 화면 우측 하단에 표시. 어떤 버전이 떠 있는지 즉시 확인용.
-const BUILD_ID = '2026-10-29-e';
+const BUILD_ID = '2026-12-15-a';
 
 // 서버 로드 결과 — 'ok' 정상 / 'empty' 서버에 데이터 없음 / 'error' 통신·권한 실패 / 'pending' 미실행
 // ok 가 아닌 모든 상태에서 화면은 내장 초기값(4월말·5~8월)일 수 있으므로 저장을 막는다.
@@ -12784,14 +12784,10 @@ function populateReceiptDueMonthSelect() {
   };
   sel.innerHTML = '<option value="">🚚 전체 입고월</option>' +
     [...months].sort().map(ym => `<option value="${ym}">🚚 ${fmtMonth(ym)} 입고예정</option>`).join('');
-  // 기본값: 이번 달 (있으면), 없으면 첫 옵션
-  if (!current) {
-    const todayYM = new Date().toISOString().slice(0, 7);
-    const opt = Array.from(sel.options).find(o => o.value === todayYM);
-    if (opt) sel.value = todayYM;
-  } else {
-    sel.value = current;
-  }
+  // 기본값: 전체 입고월 — 미입고 목록은 할 일 목록이므로 다음 달 납기 발주도 처음부터 보여야 한다.
+  //   (예전엔 '이번 달'로 자동 필터 → 월 중순에 등록한 익월 발주가 안 보이는 문제)
+  // 사용자가 고른 값은 유지하되, 해당 월 발주가 모두 입고돼 옵션이 사라지면 전체로 되돌린다.
+  sel.value = Array.from(sel.options).some(o => o.value === current) ? current : '';
 }
 
 // renderReceiptsPanel 안에 통합 (populate 후 정렬)
